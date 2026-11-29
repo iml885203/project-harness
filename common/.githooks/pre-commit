@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Run by the language's hook tool (Husky, Husky.Net) or, for Go, `make hooks`.
+# A convenience, not a gate: `git commit -n` skips it and the pipeline runs
+# these checks again.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+echo "pre-commit: format, lint, dependencies, docs"
+# The language's task runner: VERIFY_RUNNER, else .verify-runner, else make.
+runner="${VERIFY_RUNNER:-$(cat .verify-runner 2>/dev/null || echo make --no-print-directory)}"
+if ! $runner verify-precommit; then
+	echo
+	echo "pre-commit: refused. Fix the above, or 'git commit -n' to skip and"
+	echo "            let the pipeline tell you instead."
+	exit 1
+fi

@@ -1,0 +1,9 @@
+T:System.Console;Take a TextWriter as a parameter so tests can capture output; only Program.cs touches the real streams (with a reasoned suppression)
+M:System.Net.Http.HttpClient.#ctor;Use IHttpClientFactory or a typed client
+M:System.Net.Http.HttpClient.#ctor(System.Net.Http.HttpMessageHandler);Use IHttpClientFactory or a typed client
+M:System.Net.Http.HttpClient.#ctor(System.Net.Http.HttpMessageHandler,System.Boolean);Use IHttpClientFactory or a typed client
+T:System.Random;Use RandomNumberGenerator for anything that must not be guessable, or inject the value so a test can fix it
+M:System.Threading.Thread.Sleep(System.Int32);Wait for the event, or use TimeProvider in tests
+M:System.Threading.Thread.Sleep(System.TimeSpan);Wait for the event, or use TimeProvider in tests
+M:System.Threading.Tasks.Task.Wait;await instead of blocking
+P:System.Threading.Tasks.Task`1.Result;await instead of blocking

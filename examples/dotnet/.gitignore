@@ -1,0 +1,10 @@
+# No trailing slashes: ".tools/" matches directories only and lets a symlink
+# named .tools be committed.
+bin
+obj
+.tools
+.tmp
+.cache
+# `husky install` writes a sample task runner config when missing; the hooks here call
+# the build.cs tasks instead, so it is never used.
+.husky/task-runner.json

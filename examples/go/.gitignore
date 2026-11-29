@@ -1,0 +1,7 @@
+# No trailing slashes: ".tools/" matches directories only and lets a symlink
+# named .tools be committed.
+.tools
+.tmp
+bin
+.cache
+.env

@@ -1,0 +1,26 @@
+<Project>
+  <!-- Husky.Net's documented auto-attach target, placed here instead of in a csproj or
+       Directory.Build.targets: `dotnet restore App.slnx` restores the projects without ever
+       running a per-project Restore target, so only the solution can hook it, once.
+       The .git guard: `husky install` sets core.hooksPath for the repo it runs in, so only
+       a project that is itself the git root installs hooks; this example, nested inside
+       the harness repo, never rewrites that repo's git config. -->
+  <PropertyGroup>
+    <HuskyRoot Condition="'$(HuskyRoot)' == ''">$(MSBuildThisFileDirectory)</HuskyRoot>
+  </PropertyGroup>
+  <!-- HUSKY=0 turns it off; CI sets it because a pipeline has no use for hooks. -->
+  <Target Name="Husky" AfterTargets="Restore"
+          Condition="'$(HUSKY)' != '0' and Exists('$(HuskyRoot).git')"
+          Inputs="$(HuskyRoot).config/dotnet-tools.json"
+          Outputs="$(HuskyRoot).husky/_/install.stamp">
+    <Exec Command="dotnet tool restore" StandardOutputImportance="Low" StandardErrorImportance="High"
+          WorkingDirectory="$(HuskyRoot)" />
+    <Exec Command="dotnet husky install" StandardOutputImportance="Low" StandardErrorImportance="High"
+          WorkingDirectory="$(HuskyRoot)" />
+    <Touch Files="$(HuskyRoot).husky/_/install.stamp" AlwaysCreate="true"
+           Condition="Exists('$(HuskyRoot).husky/_')" />
+    <ItemGroup>
+      <FileWrites Include="$(HuskyRoot).husky/_/install.stamp" />
+    </ItemGroup>
+  </Target>
+</Project>

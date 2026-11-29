@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+# Use the shared gates in a standalone project or the nested harness example.
+if [ -z "${COMMON:-}" ] && [ -d .githooks ]; then COMMON=.; fi
+export COMMON=${COMMON:-../../common}
+exec bash "$COMMON/.githooks/pre-push" "$@"

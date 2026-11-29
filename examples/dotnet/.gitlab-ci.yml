@@ -1,0 +1,20 @@
+# The pipeline is the gate; the git hooks only save a round trip.
+verify:
+  tags: [docker] # Example tag. Use the tags configured for your runner.
+  # Pinned by digest: the SDK is the only tool, and global.json pins the same version.
+  image: mcr.microsoft.com/dotnet/sdk:10.0.401@sha256:e70cdb7f80b0348f5cb85f19a8f670fca061f033d57eed12fa003d58b0e06317
+  # verify-deps does the locked restore, so there is no setup step.
+  script:
+    - COMMON=. dotnet run build.cs -- verify
+  cache:
+    key: nuget
+    paths:
+      - .cache/nuget
+  variables:
+    # Husky.Net installs git hooks on restore; a pipeline has no use for them.
+    HUSKY: "0"
+    NUGET_PACKAGES: $CI_PROJECT_DIR/.cache/nuget
+    DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    # The CI runner is slower than a laptop and the measured time includes a cold
+    # build, so the budget here is wider.
+    VERIFY_BUDGET: "300"

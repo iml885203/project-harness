@@ -1,0 +1,17 @@
+# The pipeline is the gate; the git hooks only save a round trip.
+verify:
+  tags: [docker] # Example tag. Use the tags configured for your runner.
+  image: golang:1.27.1
+  script:
+    - make COMMON=. verify
+  cache:
+    key: go-mod
+    paths:
+      - .cache/go-mod
+  variables:
+    GOMODCACHE: $CI_PROJECT_DIR/.cache/go-mod
+    # The CI runner is slower than a laptop and the measured time includes
+    # module download and compilation, so the budget here is wider.
+    VERIFY_BUDGET: "300"
+    # Every test runs twice in a shuffled order to catch order and time dependence.
+    TEST_COUNT: "2"
